@@ -1,0 +1,22 @@
+meta {
+  name: Listar destinatarios como A
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{base_url}}/api/apuntes/{{apunte_id}}/compartidos/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().map((correo) => correo.toLowerCase())).to.include(bru.getEnvVar("correo_b").trim().toLowerCase());
+  });
+}

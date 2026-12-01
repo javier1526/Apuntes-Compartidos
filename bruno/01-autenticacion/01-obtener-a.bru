@@ -1,0 +1,33 @@
+meta {
+  name: Obtener JWT de A
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/token/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{usuario_a}}",
+    "password": "{{clave_a}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("access_a", res.getBody().access);
+    bru.setVar("refresh_a", res.getBody().refresh);
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("access");
+    expect(res.getBody()).to.have.property("refresh");
+  });
+}

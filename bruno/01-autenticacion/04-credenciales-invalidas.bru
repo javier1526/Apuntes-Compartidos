@@ -1,0 +1,24 @@
+meta {
+  name: Rechazar credenciales incorrectas
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/api/token/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "{{usuario_a}}",
+    "password": "valor-deliberadamente-incorrecto"
+  }
+}
+
+tests {
+  test("HTTP 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

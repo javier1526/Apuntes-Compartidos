@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Iniciar sesión | Apuntes Compartidos{% endblock %}
+{% block scripts %}<script src="{% static 'js/autenticacion.js' %}" defer></script>{% endblock %}
+{% block cuerpo %}
+<main id="contenido-principal" class="acceso">
+    <section class="acceso-presentacion" aria-label="Apuntes Compartidos">
+        {% include "componentes/marca.html" %}
+        <div class="acceso-editorial">
+            <h2>Un lugar para tus ideas.</h2>
+            <p>Guarda tus apuntes por asignatura y comparte lo que aprendes con tus compañeros.</p>
+        </div>
+        <div class="acceso-arte" aria-hidden="true">
+            {% include "componentes/icono.html" with nombre="estudio" only %}
+        </div>
+    </section>
+    <section class="acceso-zona">
+        <div class="acceso-formulario">
+            <span class="acceso-marca-movil">{% include "componentes/marca.html" %}</span>
+            <h1>Iniciar sesión</h1>
+            <p class="acceso-intro">Accede a tus apuntes y a los que comparten contigo.</p>
+            {% if request.GET.sesion == "caducada" %}
+                <p class="mensaje mensaje-aviso" role="alert">Tu sesión terminó. Inicia sesión para continuar.</p>
+            {% endif %}
+            {% for mensaje in messages %}
+                <p class="mensaje mensaje-error" role="alert">{{ mensaje }}</p>
+            {% endfor %}
+            {% if form.non_field_errors %}
+                <div class="mensaje mensaje-error" role="alert">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+            {% endif %}
+            <form method="post" action="{% url 'inicio_sesion' %}" class="formulario-acceso">
+                {% csrf_token %}
+                <div class="campo">
+                    <label for="{{ form.username.id_for_label }}">Usuario</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<p class="campo-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="campo">
+                    <label for="{{ form.password.id_for_label }}">Contraseña</label>
+                    <div class="campo-clave">
+                        {{ form.password }}
+                        <button id="mostrar-clave" type="button" class="boton-icono" aria-label="Mostrar contraseña" aria-pressed="false">
+                            {% include "componentes/icono.html" with nombre="ojo" only %}
+                        </button>
+                    </div>
+                    {% for error in form.password.errors %}<p class="campo-error">{{ error }}</p>{% endfor %}
+                </div>
+                <input type="hidden" name="next" value="{{ next }}">
+                <button class="btn boton-primario boton-entrar" type="submit">
+                    Iniciar sesión {% include "componentes/icono.html" with nombre="flecha" only %}
+                </button>
+            </form>
+            <div class="acceso-separador"><span>o</span></div>
+            <form method="post" action="{% url 'google_login' %}">
+                {% csrf_token %}
+                <button class="boton-google" type="submit" {% if not google_configurado %}disabled{% endif %}>
+                    {% include "componentes/icono.html" with nombre="google" only %}
+                    Continuar con Google
+                </button>
+            </form>
+            {% if not google_configurado %}
+                <p class="google-no-disponible">El acceso con Google no está configurado.</p>
+            {% endif %}
+        </div>
+    </section>
+</main>
+{% endblock %}

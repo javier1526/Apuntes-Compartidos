@@ -1,0 +1,27 @@
+meta {
+  name: Revocar el acceso de B
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base_url}}/api/apuntes/{{apunte_id}}/revocar/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+body:json {
+  {
+    "correo": "{{correo_b}}"
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

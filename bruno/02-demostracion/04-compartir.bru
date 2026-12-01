@@ -1,0 +1,27 @@
+meta {
+  name: Compartir con B
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base_url}}/api/apuntes/{{apunte_id}}/compartir/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+body:json {
+  {
+    "correo": "{{correo_b}}"
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

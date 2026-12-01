@@ -1,0 +1,28 @@
+meta {
+  name: Editar contenido con PATCH
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base_url}}/api/apuntes/{{apunte_crud_id}}/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+body:json {
+  {
+    "contenido": "Comprobar el cierre de un conjunto bajo la suma de vectores."
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().contenido).to.equal("Comprobar el cierre de un conjunto bajo la suma de vectores.");
+  });
+}

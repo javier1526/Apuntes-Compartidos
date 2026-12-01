@@ -1,0 +1,22 @@
+meta {
+  name: Rechazar filtro inválido
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/api/apuntes/?tipo=todos
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+tests {
+  test("HTTP 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("tipo");
+  });
+}

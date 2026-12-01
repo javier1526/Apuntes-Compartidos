@@ -1,0 +1,79 @@
+{% extends "apuntes/espacio.html" %}
+{% block titulo %}{{ titulo }} | Apuntes Compartidos{% endblock %}
+{% block pagina %}listado{% endblock %}
+{% block contenido %}
+<section class="bienvenida">
+    <div class="bienvenida-texto">
+        {% if tipo == "propios" %}
+            <p class="bienvenida-saludo">Hola, {% firstof request.user.first_name request.user.get_username %}</p>
+        {% else %}
+            <p class="bienvenida-saludo">Tu espacio de estudio</p>
+        {% endif %}
+        <h1>{{ titulo }}</h1>
+        <p class="bienvenida-descripcion">
+            {% if tipo == "propios" %}
+                Organiza tus ideas, repasa tus clases y comparte tus apuntes cuando quieras.
+            {% else %}
+                Consulta los apuntes que otros estudiantes han compartido contigo.
+            {% endif %}
+        </p>
+    </div>
+    <div class="bienvenida-arte" aria-hidden="true">
+        {% include "componentes/icono.html" with nombre="cuaderno" only %}
+    </div>
+</section>
+<section class="coleccion" aria-labelledby="titulo-coleccion">
+    <div class="coleccion-barra">
+        <div class="coleccion-titulo">
+            <h2 id="titulo-coleccion">{% if tipo == "compartidos" %}Apuntes recibidos{% else %}Tus apuntes{% endif %}</h2>
+            <span id="cantidad-apuntes" class="cantidad" aria-live="polite"></span>
+        </div>
+        <div class="coleccion-acciones">
+            <form id="buscar-apuntes" class="busqueda" role="search">
+                {% include "componentes/icono.html" with nombre="buscar" only %}
+                <label class="visually-hidden" for="busqueda">Buscar por título o asignatura</label>
+                <input id="busqueda" name="search" type="search" placeholder="Buscar por título o asignatura" autocomplete="off">
+            </form>
+            {% if tipo == "propios" %}
+                <a class="btn boton-primario" href="{% url 'nuevo_apunte' %}">
+                    {% include "componentes/icono.html" with nombre="mas" only %}
+                    Nuevo apunte
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <p id="carga" class="visually-hidden" role="status">Cargando apuntes…</p>
+    <div id="skeleton" class="cuadricula" aria-hidden="true">
+        <div class="skeleton-tarjeta"></div><div class="skeleton-tarjeta"></div><div class="skeleton-tarjeta"></div>
+    </div>
+    <ul id="apuntes" class="cuadricula lista-apuntes" hidden></ul>
+    {% include "componentes/estado.html" %}
+    <template id="tarjeta-apunte">
+        <li class="tarjeta">
+            <div class="tarjeta-superior">
+                <span class="sello-documento">{% include "componentes/icono.html" with nombre="documento" only %}</span>
+                <span class="etiqueta-lectura" data-lectura hidden>
+                    {% include "componentes/icono.html" with nombre="ojo" only %} Solo lectura
+                </span>
+                <a class="boton-icono tarjeta-editar" data-editar-apunte hidden>
+                    {% include "componentes/icono.html" with nombre="editar" only %}
+                </a>
+            </div>
+            <div class="tarjeta-cuerpo">
+                <p class="etiqueta-asignatura" data-asignatura></p>
+                <h3><a data-titulo></a></h3>
+                <p class="extracto" data-extracto></p>
+            </div>
+            <div class="tarjeta-pie">
+                <span class="fecha-tarjeta">
+                    {% include "componentes/icono.html" with nombre="reloj" only %}
+                    <time data-fecha></time>
+                </span>
+                <a class="enlace-detalle" data-abrir>
+                    Abrir {% include "componentes/icono.html" with nombre="derecha" only %}
+                </a>
+            </div>
+        </li>
+    </template>
+</section>
+{% endblock %}

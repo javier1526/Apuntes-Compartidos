@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+{% block scripts %}
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}" defer></script>
+    <script src="{% static 'js/apuntes.js' %}" type="module"></script>
+{% endblock %}
+{% block cuerpo %}
+<div class="espacio-app">
+    <aside class="offcanvas-lg offcanvas-start lateral" id="navegacion"
+           tabindex="-1" aria-labelledby="titulo-navegacion">
+        <div class="lateral-interior">
+            <div class="lateral-marca">
+                <a href="{% url 'panel_autenticacion' %}" id="titulo-navegacion">
+                    {% include "componentes/marca.html" %}
+                </a>
+                <button class="boton-icono d-lg-none" type="button"
+                        data-bs-dismiss="offcanvas" data-bs-target="#navegacion"
+                        aria-label="Cerrar navegación">
+                    {% include "componentes/icono.html" with nombre="cerrar" only %}
+                </button>
+            </div>
+            <nav class="lateral-enlaces" aria-label="Secciones de apuntes">
+                <span class="lateral-etiqueta">Mi espacio</span>
+                <a href="{% url 'panel_autenticacion' %}" id="nav-propios"
+                   {% if tipo != "compartidos" %}aria-current="page"{% endif %}>
+                    {% include "componentes/icono.html" with nombre="libro" only %}
+                    Mis apuntes
+                </a>
+                <a href="{% url 'apuntes_compartidos' %}" id="nav-compartidos"
+                   {% if tipo == "compartidos" %}aria-current="page"{% endif %}>
+                    {% include "componentes/icono.html" with nombre="usuarios" only %}
+                    Compartidos conmigo
+                </a>
+            </nav>
+            <div class="lateral-cuenta">
+                {% firstof request.user.get_full_name request.user.get_username as nombre_usuario %}
+                <div class="perfil">
+                    <span class="avatar" aria-hidden="true">{{ nombre_usuario|slice:":2"|upper }}</span>
+                    <div class="perfil-texto">
+                        <strong>{{ nombre_usuario }}</strong>
+                        <span>Sesión activa</span>
+                    </div>
+                </div>
+                <form id="cerrar-sesion" method="post" action="{% url 'cerrar_sesion' %}">
+                    {% csrf_token %}
+                    <button type="submit">
+                        {% include "componentes/icono.html" with nombre="salir" only %}
+                        Cerrar sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+    <div class="espacio-cuerpo">
+        <header class="cabecera-app">
+            <button class="boton-icono boton-menu d-lg-none" type="button"
+                    data-bs-toggle="offcanvas" data-bs-target="#navegacion"
+                    aria-controls="navegacion" aria-label="Abrir navegación">
+                {% include "componentes/icono.html" with nombre="menu" only %}
+            </button>
+            <span class="cabecera-movil d-lg-none">{% include "componentes/marca.html" %}</span>
+            <nav class="ruta-app d-none d-lg-flex" aria-label="Ubicación">
+                {% include "componentes/icono.html" with nombre="libro" only %}
+                <span>Apuntes</span>
+                {% include "componentes/icono.html" with nombre="derecha" only %}
+                <span id="ruta-seccion">{% if tipo == "compartidos" %}Compartidos conmigo{% else %}Mis apuntes{% endif %}</span>
+                {% block ubicacion %}{% endblock %}
+            </nav>
+        </header>
+        <main id="contenido-principal" class="contenido-app"
+              data-pagina="{% block pagina %}{% endblock %}"
+              data-tipo="{{ tipo|default:'propios' }}"
+              data-id="{{ apunte_id|default_if_none:'' }}"
+              data-puente="{% url 'token_desde_sesion' %}"
+              data-api="{% url 'apunte-list' %}"
+              data-inicio="{% url 'inicio_sesion' %}"
+              data-propios="{% url 'panel_autenticacion' %}"
+              data-compartidos="{% url 'apuntes_compartidos' %}"
+              data-nuevo="{% url 'nuevo_apunte' %}"
+              data-detalle="{% url 'detalle_apunte' 0 %}"
+              data-editar="{% url 'editar_apunte' 0 %}"
+              data-iconos="{% static 'img/iconos.svg' %}">
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+</div>
+{% include "componentes/aviso.html" %}
+{% block modales %}{% endblock %}
+{% endblock %}

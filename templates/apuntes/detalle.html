@@ -1,0 +1,45 @@
+{% extends "apuntes/espacio.html" %}
+{% block titulo %}Apunte | Apuntes Compartidos{% endblock %}
+{% block pagina %}detalle{% endblock %}
+{% block ubicacion %}
+    {% include "componentes/icono.html" with nombre="derecha" only %}
+    <span>Detalle</span>
+{% endblock %}
+{% block contenido %}
+<div class="zona-detalle">
+    <a id="volver-detalle" class="enlace-volver" href="{% if tipo == 'compartidos' %}{% url 'apuntes_compartidos' %}{% else %}{% url 'panel_autenticacion' %}{% endif %}">
+        {% include "componentes/icono.html" with nombre="izquierda" only %}
+        <span>{% if tipo == "compartidos" %}Volver a Compartidos conmigo{% else %}Volver a Mis apuntes{% endif %}</span>
+    </a>
+    <p id="carga" class="mensaje" role="status">Cargando apunte…</p>
+    {% include "componentes/estado.html" %}
+    <article id="apunte-detalle" class="panel panel-lectura" hidden aria-labelledby="titulo-detalle">
+        <header class="lectura-cabecera">
+            <div class="lectura-etiquetas">
+                <span id="asignatura-detalle" class="etiqueta-asignatura"></span>
+                <span id="detalle-lectura" class="etiqueta-lectura" hidden>
+                    {% include "componentes/icono.html" with nombre="ojo" only %} Solo lectura
+                </span>
+            </div>
+            <h1 id="titulo-detalle"></h1>
+            <div class="lectura-fechas">
+                <span>{% include "componentes/icono.html" with nombre="calendario" only %} Creado <time id="fecha-creacion"></time></span>
+                <span>{% include "componentes/icono.html" with nombre="reloj" only %} Editado <time id="fecha-modificacion"></time></span>
+            </div>
+            <div id="acciones-dueno" class="lectura-acciones" hidden>
+                <a class="btn boton-primario" href="{% url 'editar_apunte' apunte_id %}">
+                    {% include "componentes/icono.html" with nombre="editar" only %} Editar
+                </a>
+                <button type="button" class="btn boton-secundario" data-bs-toggle="modal" data-bs-target="#modal-accesos">
+                    {% include "componentes/icono.html" with nombre="compartir" only %} Compartir y gestionar accesos
+                </button>
+                <button type="button" class="btn boton-peligro-suave" data-bs-toggle="modal" data-bs-target="#modal-eliminar">
+                    {% include "componentes/icono.html" with nombre="papelera" only %} Eliminar
+                </button>
+            </div>
+        </header>
+        <div id="contenido-detalle" class="lectura-texto"></div>
+    </article>
+</div>
+{% endblock %}
+{% block modales %}{% include "apuntes/modales.html" %}{% endblock %}

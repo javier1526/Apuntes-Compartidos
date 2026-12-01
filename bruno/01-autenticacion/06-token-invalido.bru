@@ -1,0 +1,21 @@
+meta {
+  name: Rechazar Bearer inválido
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/api/apuntes/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer valor-invalido
+}
+
+tests {
+  test("HTTP 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

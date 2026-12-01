@@ -1,0 +1,30 @@
+meta {
+  name: Reemplazar apunte con PUT
+  type: http
+  seq: 3
+}
+
+put {
+  url: {{base_url}}/api/apuntes/{{apunte_crud_id}}/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+body:json {
+  {
+    "titulo": "Matrices y espacios vectoriales",
+    "asignatura": "Álgebra lineal",
+    "contenido": "Identificar conjuntos que sean espacios vectoriales."
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().titulo).to.equal("Matrices y espacios vectoriales");
+  });
+}

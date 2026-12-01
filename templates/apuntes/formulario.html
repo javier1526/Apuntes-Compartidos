@@ -1,0 +1,51 @@
+{% extends "apuntes/espacio.html" %}
+{% block titulo %}{% if apunte_id is not None %}Editar apunte{% else %}Nuevo apunte{% endif %} | Apuntes Compartidos{% endblock %}
+{% block pagina %}formulario{% endblock %}
+{% block ubicacion %}
+    {% include "componentes/icono.html" with nombre="derecha" only %}
+    <span>{% if apunte_id is not None %}Edición{% else %}Nuevo apunte{% endif %}</span>
+{% endblock %}
+{% block contenido %}
+<div class="zona-formulario">
+    <a class="enlace-volver" href="{% if apunte_id is not None %}{% url 'detalle_apunte' apunte_id %}{% else %}{% url 'panel_autenticacion' %}{% endif %}">
+        {% include "componentes/icono.html" with nombre="izquierda" only %}
+        {% if apunte_id is not None %}Volver al apunte{% else %}Volver a Mis apuntes{% endif %}
+    </a>
+    <header class="titulo-pagina">
+        <span class="sello-documento">{% include "componentes/icono.html" with nombre="editar" only %}</span>
+        <h1>{% if apunte_id is not None %}Editar apunte{% else %}Nuevo apunte{% endif %}</h1>
+        <p>{% if apunte_id is not None %}Actualiza el título, la asignatura o el contenido.{% else %}Dale un título a tus ideas y guárdalas por asignatura.{% endif %}</p>
+    </header>
+    <p id="carga" class="mensaje" role="status" {% if apunte_id is None %}hidden{% endif %}>Cargando apunte…</p>
+    {% include "componentes/estado.html" %}
+    <form id="formulario-apunte" class="panel formulario-apunte" novalidate {% if apunte_id is not None %}hidden{% endif %}>
+        <div class="campos-apunte">
+            <div class="campos-dobles">
+                <div class="campo">
+                    <label for="titulo-apunte">Título</label>
+                    <input type="text" id="titulo-apunte" name="titulo" required data-limite="150" aria-describedby="contador-titulo error-titulo" placeholder="Ej. Conceptos de álgebra">
+                    <div class="campo-pie"><p id="error-titulo" class="campo-error" hidden></p><span id="contador-titulo" class="contador">0 / 150</span></div>
+                </div>
+                <div class="campo">
+                    <label for="asignatura-apunte">Asignatura</label>
+                    <input type="text" id="asignatura-apunte" name="asignatura" required data-limite="100" aria-describedby="contador-asignatura error-asignatura" placeholder="Ej. Matemática">
+                    <div class="campo-pie"><p id="error-asignatura" class="campo-error" hidden></p><span id="contador-asignatura" class="contador">0 / 100</span></div>
+                </div>
+            </div>
+            <div class="campo">
+                <label for="contenido-apunte">Contenido</label>
+                <textarea id="contenido-apunte" name="contenido" rows="10" required data-limite="20000" aria-describedby="contador-contenido error-contenido" placeholder="Escribe aquí tus apuntes…"></textarea>
+                <div class="campo-pie"><p id="error-contenido" class="campo-error" hidden></p><span id="contador-contenido" class="contador">0 / 20.000</span></div>
+            </div>
+            <p id="error-formulario" class="mensaje mensaje-error" role="alert" hidden></p>
+        </div>
+        <div class="formulario-pie">
+            <a class="btn boton-secundario" href="{% if apunte_id is not None %}{% url 'detalle_apunte' apunte_id %}{% else %}{% url 'panel_autenticacion' %}{% endif %}">Cancelar</a>
+            <button id="guardar-apunte" class="btn boton-primario" type="submit">
+                {% include "componentes/icono.html" with nombre="check" only %}
+                <span>Guardar apunte</span>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

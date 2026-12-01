@@ -1,0 +1,30 @@
+meta {
+  name: Rechazar título en blanco
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base_url}}/api/apuntes/
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+body:json {
+  {
+    "titulo": " ",
+    "asignatura": "Álgebra lineal",
+    "contenido": "Ejercicios de matrices."
+  }
+}
+
+tests {
+  test("HTTP 400", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody()).to.have.property("titulo");
+  });
+}

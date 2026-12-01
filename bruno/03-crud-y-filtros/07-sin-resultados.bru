@@ -1,0 +1,22 @@
+meta {
+  name: Buscar sin resultados
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url}}/api/apuntes/?tipo=propios&search=sin-coincidencia-demostracion-905381
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.deep.equal([]);
+  });
+}

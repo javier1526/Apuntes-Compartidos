@@ -1,0 +1,59 @@
+<div class="modal fade" id="modal-accesos" tabindex="-1" aria-labelledby="titulo-accesos" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content modal-apuntes">
+            <div class="modal-header">
+                <div>
+                    <span class="sello-documento">{% include "componentes/icono.html" with nombre="compartir" only %}</span>
+                    <h2 id="titulo-accesos">Compartir apunte</h2>
+                    <p>Concede acceso de solo lectura a otro estudiante.</p>
+                </div>
+                <button type="button" class="boton-icono" data-bs-dismiss="modal" aria-label="Cerrar">
+                    {% include "componentes/icono.html" with nombre="cerrar" only %}
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formulario-compartir" class="campo" novalidate>
+                    <label for="correo-acceso">Correo del estudiante</label>
+                    <div class="compartir-campos">
+                        <input id="correo-acceso" name="correo" type="email" required autocomplete="off"
+                               aria-describedby="error-correo" placeholder="estudiante@ejemplo.cl">
+                        <button class="btn boton-primario" type="submit"><span>Compartir</span></button>
+                    </div>
+                    <p id="error-correo" class="campo-error" role="alert" hidden></p>
+                </form>
+                <section class="lista-accesos" aria-labelledby="titulo-destinos">
+                    <h3 id="titulo-destinos">Personas con acceso</h3>
+                    <p id="estado-accesos" class="texto-secundario" role="status"></p>
+                    <button id="reintentar-accesos" type="button" class="btn boton-secundario" hidden>Reintentar</button>
+                    <ul id="destinatarios" aria-label="Destinatarios actuales"></ul>
+                </section>
+            </div>
+            <div class="modal-footer">
+                <button class="btn boton-secundario" type="button" data-bs-dismiss="modal">Listo</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-eliminar" tabindex="-1" aria-labelledby="titulo-eliminar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modal-apuntes">
+            <div class="modal-header">
+                <div>
+                    <span class="sello-documento sello-peligro">{% include "componentes/icono.html" with nombre="papelera" only %}</span>
+                    <h2 id="titulo-eliminar">¿Eliminar este apunte?</h2>
+                </div>
+                <button type="button" class="boton-icono" data-bs-dismiss="modal" aria-label="Cerrar">
+                    {% include "componentes/icono.html" with nombre="cerrar" only %}
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Se eliminará <strong id="apunte-a-eliminar"></strong> y se perderán los accesos compartidos asociados.</p>
+                <p id="error-eliminar" class="mensaje mensaje-error" role="alert" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn boton-secundario" type="button" data-bs-dismiss="modal">Cancelar</button>
+                <button id="confirmar-eliminar" class="btn boton-peligro" type="button"><span>Eliminar apunte</span></button>
+            </div>
+        </div>
+    </div>
+</div>

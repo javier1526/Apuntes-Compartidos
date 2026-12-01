@@ -1,0 +1,22 @@
+meta {
+  name: Listar apuntes propios
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/api/apuntes/?tipo=propios
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_a}}
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().some((apunte) => String(apunte.id) === String(bru.getVar("apunte_crud_id")))).to.equal(true);
+  });
+}

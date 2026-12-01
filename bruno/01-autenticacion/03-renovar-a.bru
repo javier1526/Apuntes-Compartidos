@@ -1,0 +1,30 @@
+meta {
+  name: Renovar access de A
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/token/refresh/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "refresh": "{{refresh_a}}"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) {
+    bru.setVar("access_a", res.getBody().access);
+  }
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.property("access");
+  });
+}

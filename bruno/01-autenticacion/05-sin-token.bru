@@ -1,0 +1,17 @@
+meta {
+  name: Rechazar solicitud sin token
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/api/apuntes/
+  body: none
+  auth: none
+}
+
+tests {
+  test("HTTP 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

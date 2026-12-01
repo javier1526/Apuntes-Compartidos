@@ -1,0 +1,11 @@
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="aviso" class="toast aviso" role="status" aria-live="polite" aria-atomic="true">
+        <div class="aviso-contenido">
+            <span class="aviso-icono">{% include "componentes/icono.html" with nombre="check" only %}</span>
+            <span id="aviso-texto"></span>
+            <button class="boton-icono" type="button" data-bs-dismiss="toast" aria-label="Cerrar mensaje">
+                {% include "componentes/icono.html" with nombre="cerrar" only %}
+            </button>
+        </div>
+    </div>
+</div>

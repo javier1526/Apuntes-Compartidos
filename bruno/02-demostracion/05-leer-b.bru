@@ -1,0 +1,22 @@
+meta {
+  name: Consultar apunte como B
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/api/apuntes/{{apunte_id}}/
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{access_b}}
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().es_propietario).to.equal(false);
+  });
+}
