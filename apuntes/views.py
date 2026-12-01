@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.http import HttpResponseBadRequest
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
@@ -18,6 +18,16 @@ class InicioSesion(LoginView):
             settings.SOCIALACCOUNT_PROVIDERS["google"].get("APPS")
         )
         return contexto
+
+
+@never_cache
+def inicio(request):
+    destino = (
+        settings.LOGIN_REDIRECT_URL
+        if request.user.is_authenticated
+        else settings.LOGIN_URL
+    )
+    return redirect(destino)
 
 
 @require_POST

@@ -18,6 +18,15 @@ class PruebasInterfazApuntes(TestCase):
             contenido="<script>dato_privado()</script>", propietario=otro,
         )
 
+    def test_raiz_sin_sesion_redirige_al_inicio_de_sesion(self):
+        respuesta = self.client.get("/")
+        self.assertRedirects(respuesta, reverse("inicio_sesion"))
+
+    def test_raiz_con_sesion_redirige_a_mis_apuntes(self):
+        self.client.force_login(self.ana)
+        respuesta = self.client.get("/")
+        self.assertRedirects(respuesta, reverse("panel_autenticacion"))
+
     def test_todas_las_pantallas_de_apuntes_exigen_sesion(self):
         rutas = (
             reverse("panel_autenticacion"),

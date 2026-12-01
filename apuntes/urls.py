@@ -7,10 +7,12 @@ from .views import (
     detalle_apunte,
     formulario_apunte,
     iniciar_google,
+    inicio,
     listar_apuntes,
 )
 
 urlpatterns = [
+    path("", inicio, name="inicio"),
     path("iniciar-sesion/", InicioSesion.as_view(), name="inicio_sesion"),
     path("cuenta/", listar_apuntes, name="panel_autenticacion"),
     path(
