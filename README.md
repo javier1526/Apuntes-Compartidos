@@ -4,6 +4,9 @@ Aplicación académica para organizar apuntes privados en texto plano y comparti
 
 El proyecto usa Python 3.11.9, Django 5.2 LTS, Django REST Framework, Simple JWT, Django Guardian, django-allauth con Google OAuth y SQLite para desarrollo. La interfaz usa plantillas Django, Bootstrap 5.3, JavaScript nativo y Fetch. Bootstrap e Inter se sirven localmente e incluyen sus licencias.
 
+- [Aplicación en Render](https://apuntes-compartidos.onrender.com/)
+- [Repositorio en GitHub](https://github.com/javier1526/Apuntes-Compartidos)
+
 ## Instalación local en Windows
 
 En PowerShell, desde la raíz del proyecto, crea el entorno si aún no existe e instala las versiones fijadas en `requirements.txt`.
@@ -66,9 +69,11 @@ Elige contraseñas distintas y guárdalas fuera del código. Puedes generar una 
 
 El alta requiere un correo verificado. Django Admin y Google comparan correos sin distinguir mayúsculas y descartando espacios externos. Un correo duplicado se rechaza y la coincidencia con una cuenta local no inicia sesión ni vincula las cuentas. El retorno de Google reutiliza la identidad mediante el identificador del proveedor.
 
-El usuario confirmó el acceso real con Google en local al cerrar la Fase 4. Las pruebas de Django usan respuestas simuladas del proveedor. La comprobación en producción corresponde a la Fase 7.
+Se confirmó el inicio de sesión real con Google tanto en local como en producción. Las pruebas automatizadas de Django simulan las respuestas del proveedor.
 
 ## Uso de la interfaz
+
+La ruta `/` redirige a **Iniciar sesión** (`/iniciar-sesion/`) si no hay una sesión activa y a **Mis apuntes** (`/cuenta/`) si la hay. En producción se comprobó que el acceso anónimo a la raíz devuelve HTTP 302 hacia el inicio de sesión. Las dos redirecciones están cubiertas por pruebas de Django.
 
 En **Mis apuntes**, busca por título o asignatura. Usa **Nuevo apunte** para guardar título, asignatura y contenido. Abre una tarjeta para consultar las fechas y leer el texto completo. Desde un apunte propio puedes **Editar**, **Compartir y gestionar accesos** por correo, revocar un acceso o **Eliminar** tras confirmar.
 
@@ -147,10 +152,16 @@ Los mensajes pueden variar con el idioma o con el motivo del rechazo. Para autom
 
 ## Colección Bruno
 
-1. Abre la carpeta `bruno/` con **Open Collection** en Bruno y selecciona el entorno **Local**. La colección usa [el formato Bru](https://docs.usebruno.com/bru-lang/overview).
-2. Conserva `base_url=http://127.0.0.1:8000` y revisa `usuario_a`, `usuario_b` y `correo_b`. En los secretos locales del entorno ingresa `clave_a` y `clave_b`. Usa contraseñas de prueba generadas con el alfabeto URL-safe del ejemplo, adecuado para interpolarlas en JSON. [Variables secretas en Bruno](https://docs.usebruno.com/secrets-management/secret-variables)
-3. Ejecuta la colección en orden o abre las solicitudes numeradas. Los scripts guardan en memoria `access_a`, `refresh_a`, `access_b`, `refresh_b`, `apunte_id` y `apunte_crud_id`. Cada solicitud comprueba su código HTTP. Si reinicias Bruno, cambia el entorno o vence el token, vuelve a autenticar las cuentas. El bloque de revocación debe ejecutarse con el mismo access de B.
-4. Para la prueba en producción, usa el entorno **Render** siguiendo la sección de despliegue. Los archivos opcionales `*.local.bru` o `*.local.json` en `bruno/environments/` quedan fuera de Git.
+Abre `bruno/` con **Open Collection** y selecciona el entorno correspondiente.
+
+| Entorno | `base_url` | Credenciales de demostración |
+|---|---|---|
+| **Local** | `http://127.0.0.1:8000` | Cuentas de la base SQLite local. |
+| **Render** | `https://apuntes-compartidos.onrender.com` | Cuentas de PostgreSQL en producción. |
+
+Ambos entornos usan `usuario_a=demo_ana`, `usuario_b=demo_berta` y `correo_b=berta@example.com`. En **Secrets** de cada entorno, introduce las contraseñas correspondientes en `clave_a` y `clave_b`. Los archivos versionados declaran únicamente los nombres de los secretos. [Variables secretas en Bruno](https://docs.usebruno.com/secrets-management/secret-variables)
+
+Ejecuta las 29 solicitudes en orden en el Runner. Los scripts guardan temporalmente los JWT y los identificadores de los apuntes creados. Si cambias de entorno o vence un token, vuelve a autenticar las cuentas antes de volver a ejecutar el recorrido. En la comprobación de revocación se usa el mismo access token de B.
 
 ### Recorrido de demostración
 
@@ -176,15 +187,17 @@ Ejecuta `01-obtener-a` y `02-obtener-b` en **Autenticación**. Los otros cuatro 
 
 **CRUD y filtros** usa su propio apunte temporal. Incluye POST, listado de propios, PUT, PATCH, búsquedas positivas y vacía, errores 400 y DELETE final. Si interrumpes la demostración, puedes borrar los apuntes de prueba desde la interfaz del propietario antes de repetirla.
 
-## Preparación y despliegue en Render
+## Despliegue en Render
 
-El desarrollo local usa Python 3.11.9, SQLite y HTTP. Render usará Python 3.11.18, fijado en `.python-version`, PostgreSQL y HTTPS, con `DEBUG=False`. Si se configura `PYTHON_VERSION` en el panel, debe ser `3.11.18` para respetar la versión del proyecto. [Versiones de Python en Render](https://render.com/docs/python-version)
+La aplicación se desplegó correctamente en Render con Django y Gunicorn. Se comprobó el uso de PostgreSQL en producción al crear e iniciar sesión con las cuentas de demostración y al ejecutar el recorrido de apuntes por HTTPS.
+
+El desarrollo local usa Python 3.11.9, SQLite y HTTP. Para Render, el proyecto fija Python 3.11.18 en `.python-version` y usa PostgreSQL y HTTPS, con `DEBUG=False`. Si se configura `PYTHON_VERSION` en el panel, debe ser `3.11.18` para respetar la versión del proyecto. [Versiones de Python en Render](https://render.com/docs/python-version)
 
 Las dependencias añadidas son `psycopg2-binary==2.9.13` (controlador PostgreSQL), `dj-database-url==3.1.2` (configuración de conexiones), `whitenoise==6.12.0` (estáticos) y `gunicorn==27.0.1` (servidor WSGI en Linux). En producción WhiteNoise sirve los recursos recopilados en `staticfiles/` con nombres versionados y compresión cuando reduce el tamaño. Los módulos JavaScript con importaciones relativas también pueden cargar los archivos originales recopilados. El entorno local usa el almacenamiento de estáticos normal de Django y las pruebas locales pueden ejecutarse antes de recopilar los archivos.
 
 ### Configuración del servicio
 
-1. Tras aprobar la publicación, conecta el repositorio a un **Web Service** de Python en Render. Crea una base PostgreSQL vacía en la misma región y cuenta. Usa la URL interna en el servicio. La configuración exige TLS con `sslmode=require` por defecto y conserva un modo de verificación más estricto cuando se especifica. En la URL interna de Render, los certificados autofirmados requieren `require`. Las conexiones se reutilizan hasta 60 segundos y Django comprueba su estado antes de reutilizarlas. [Conexión a Render Postgres](https://render.com/docs/postgresql-creating-connecting#connect-to-your-database)
+1. Para reproducir el despliegue, conecta el repositorio a un **Web Service** de Python en Render. Crea una base PostgreSQL vacía en la misma región y cuenta. Usa la URL interna en el servicio. La configuración exige TLS con `sslmode=require` por defecto y conserva un modo de verificación más estricto cuando se especifica. En la URL interna de Render, los certificados autofirmados requieren `require`. Las conexiones se reutilizan hasta 60 segundos y Django comprueba su estado antes de reutilizarlas. [Conexión a Render Postgres](https://render.com/docs/postgresql-creating-connecting#connect-to-your-database)
 2. Define las variables en **Environment** del servicio. Genera una clave Django de producción distinta de la local. Render proporciona automáticamente su dominio público. Para dominios adicionales, configura el host sin esquema ni ruta, y registra en CSRF el origen HTTPS exacto si procede.
 3. Usa estos comandos desde la raíz del proyecto. El build instala los requisitos, recopila estáticos y aplica migraciones sin interacción. Finaliza con error si falla un paso. La base empieza con las migraciones y sus datos iniciales, sin importar la base SQLite. El alta de demostración requiere activación expresa. [Guía de Django en Render](https://render.com/docs/deploy-django)
 
@@ -208,7 +221,13 @@ Django usa el esquema HTTPS comunicado por el proxy de Render, redirige HTTP a H
 
 ### Google OAuth en producción
 
-Cuando tengas el dominio definitivo, agrega en Google Cloud la URI autorizada `https://DOMINIO-DE-RENDER/accounts/google/login/callback/`. Conserva también `http://127.0.0.1:8000/accounts/google/login/callback/` en el cliente que se usa para las pruebas locales. Si el cliente está en modo de prueba, incluye al docente entre los usuarios autorizados cuando corresponda. Carga el ID y el secreto mediante las variables del servicio. Una vez desplegado, comprueba por HTTPS el inicio con una identidad de prueba, el regreso a **Mis apuntes**, la emisión de JWT desde la sesión y la reutilización de la cuenta al volver a ingresar.
+La URI de redirección autorizada en Google Cloud es `https://apuntes-compartidos.onrender.com/accounts/google/login/callback/`. El acceso local conserva `http://127.0.0.1:8000/accounts/google/login/callback/`. Configura el ID y el secreto en las variables del servicio. Si el cliente está en modo de prueba, incluye al docente entre los usuarios autorizados cuando corresponda.
+
+### Actualizaciones desde GitHub y persistencia
+
+Render usa la rama `main` del repositorio de GitHub. Para publicar una actualización del código, sube el commit a esa rama y comprueba en Render qué commit se desplegó. Si el despliegue automático está activo, Render lo inicia al detectar el cambio. En caso contrario, usa **Manual Deploy → Deploy latest commit**.
+
+Tras el redespliegue se comprobó que `demo_ana` y `demo_berta` seguían disponibles en PostgreSQL y podían iniciar sesión. La persistencia comprobada en ese redespliegue corresponde a las cuentas. La creación, consulta y eliminación de apuntes se verificaron durante la ejecución de Bruno en producción.
 
 ### Alta temporal de las cuentas de demostración
 
@@ -216,10 +235,6 @@ Cuando tengas el dominio definitivo, agrega en Google Cloud la URI autorizada `h
 2. En **Environment** de Render agrega temporalmente `CREAR_CUENTAS_DEMO=true`, `DEMO_ANA_PASSWORD` y `DEMO_BERTA_PASSWORD`. Guarda y lanza un despliegue que ejecute el build. Tras migrar, el build invoca `python manage.py crear_cuentas_demo`.
 3. Comprueba en el registro de construcción el número de cuentas creadas. El comando comprueba ambas identidades en una transacción y conserva las contraseñas de las cuentas compatibles ya existentes. Si informa una colisión, verifica la identidad antes de volver a lanzar el build. Esta comprobación opera en la aplicación y conserva las limitaciones de concurrencia de los correos de Django documentadas abajo.
 4. Retira las tres variables del panel tras el alta y despliega de nuevo con la configuración limpia. Las cuentas permanecen en PostgreSQL. El procedimiento funciona sin el acceso a Shell que no ofrece el plan gratuito.
-
-### Bruno contra Render
-
-Cuando el servicio esté accesible por HTTPS, selecciona **Render** en la colección. Sustituye el marcador reservado `https://example.invalid` de `base_url` por la URL pública del servicio, sin barra final. En **Secrets**, ingresa `clave_a` y `clave_b` con las contraseñas de producción. Conserva los nombres de usuario y el correo de B. Ejecuta las 29 solicitudes en orden en el Runner, desde la obtención de tokens hasta la eliminación de los apuntes temporales. Comprueba que la revocación se verifique con el mismo JWT de B. Mantén los valores en los secretos locales de Bruno y deja **Local** con su dirección y claves propias.
 
 ### Límites del plan gratuito
 
@@ -235,9 +250,20 @@ El servicio puede suspenderse tras 15 minutos sin tráfico y demorar en responde
 & $pythonVenv manage.py test
 ```
 
-- **Pruebas automatizadas de Fase 6:** 62 aprobadas y 0 fallidas con Python 3.11.9. `pip check` y `manage.py check` pasaron y `makemigrations --check --dry-run` no detectó cambios. SQLite registró 37 migraciones y pasó las comprobaciones de integridad y claves foráneas en solo lectura.
-- **Verificación HTTP de Fase 6:** las 29 solicitudes de la colección se reprodujeron contra Django en localhost con SQLite en memoria. En la revisión complementaria, el Runner de **Bruno 4.4.0** ejecutó las 29 solicitudes con el entorno **Local** y obtuvo **29 aprobadas y 0 fallidas**. Se observaron 15 respuestas 200, dos 201, dos 204, dos 400, tres 401, tres 403 y dos 404. En la base principal se comprobó la emisión de JWT para ambas cuentas de demostración y se verificó que no quedaron apuntes de esas cuentas.
-- **Navegador:** la revisión real de la interfaz y la renovación web del token corresponde a la Fase 5. La prueba Google real en local fue confirmada por el usuario al cerrar la Fase 4.
+- **Django:** 75 de 75 pruebas aprobadas con Python 3.11.9 en una base de pruebas temporal. `pip check` y `manage.py check` pasaron, y `makemigrations --check --dry-run` no detectó cambios.
+- **Bruno 4.4.0:** 29 de 29 solicitudes aprobadas en **Local** y 29 de 29 en **Render** por HTTPS. En producción se comprobó la renovación de JWT, el CRUD, la búsqueda, los filtros, los permisos de Django Guardian y la revocación inmediata con el mismo JWT. Los dos apuntes temporales creados por la ejecución se eliminaron con respuestas HTTP 204.
 - **Límites:** los apuntes compartidos son de solo lectura. Un JWT emitido antes de cerrar sesión puede seguir válido hasta expirar. La validación de correos opera en la aplicación y puede eludirse con escrituras directas o concurrentes.
-- **Compatibilidad y despliegue:** DRF 3.18.3 y Simple JWT 5.5.1 se comprobaron mediante pruebas locales. La matriz publicada por Simple JWT para Django 5.2 utiliza DRF 3.15. Las verificaciones de producción corresponden a la Fase 7.
-- **Preparación de Fase 7:** 73 pruebas aprobadas en SQLite temporal, incluidas 11 nuevas. `collectstatic` generó un manifiesto de 171 archivos en configuración de producción; la comprobación WSGI devolvió HTTP 200 para los 11 recursos de la interfaz que se probaron. `check --deploy` mantuvo los avisos HSTS del alcance a subdominios (`W005`) y de precarga (`W021`). La configuración del controlador PostgreSQL se verificó sin abrir una conexión. El despliegue y las pruebas reales de PostgreSQL, Google y Bruno en Render siguen pendientes.
+
+### Respuestas HTTP observadas en Render
+
+| Código HTTP | Respuestas | Comprobación |
+|---|---:|---|
+| 200 | 15 | Autenticación, renovación, consultas, actualizaciones, compartición y revocación. |
+| 201 | 2 | Creación de los apuntes temporales. |
+| 204 | 2 | Eliminación de ambos apuntes temporales. |
+| 400 | 2 | Rechazo de un filtro inválido y un título en blanco. |
+| 401 | 3 | Rechazo de credenciales incorrectas, ausencia de JWT y JWT inválido. |
+| 403 | 3 | Rechazo de edición, eliminación y redistribución por parte del destinatario. |
+| 404 | 2 | Acceso denegado antes de compartir y tras revocar el permiso. |
+
+Las respuestas 400, 401, 403 y 404 fueron las esperadas. Cada una confirmó que la API aplicó correctamente la validación, autenticación o autorización del caso.
